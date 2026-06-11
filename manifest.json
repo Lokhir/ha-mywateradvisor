@@ -1,0 +1,13 @@
+{
+  "domain": "mywateradvisor",
+  "name": "My Water Advisor (Harmony Encore MDM)",
+  "version": "1.0.0",
+  "documentation": "https://github.com/yourusername/ha-mywateradvisor",
+  "issue_tracker": "https://github.com/yourusername/ha-mywateradvisor/issues",
+  "codeowners": ["@yourusername"],
+  "requirements": [],
+  "dependencies": [],
+  "config_flow": true,
+  "iot_class": "cloud_polling",
+  "homeassistant": "2023.1.0"
+}

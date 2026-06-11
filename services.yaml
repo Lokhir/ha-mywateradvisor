@@ -1,0 +1,41 @@
+populate_past_usage:
+  name: Populate past water usage
+  description: >
+    Fetches historical daily water usage from the My Water Advisor portal
+    and writes it into Home Assistant's statistics database. Use this to
+    backfill the Energy Dashboard with data before the integration was installed,
+    or to correct previously incorrect data.
+  fields:
+    start_date:
+      name: Start date
+      description: >
+        First date to fetch (YYYY-MM-DD). Defaults to 365 days ago.
+      required: false
+      example: "2026-01-01"
+      selector:
+        text:
+    end_date:
+      name: End date
+      description: >
+        Last date to fetch (YYYY-MM-DD). Defaults to yesterday.
+      required: false
+      example: "2026-06-09"
+      selector:
+        text:
+    clear_existing:
+      name: Clear existing data
+      description: >
+        If true, the cumulative sum resets to zero at the start of the import
+        rather than continuing from the last recorded value. Use this when
+        correcting bad historical data. Defaults to false.
+      required: false
+      default: false
+      selector:
+        boolean:
+
+refresh_statistics:
+  name: Refresh water statistics
+  description: >
+    Manually triggers a data refresh and pushes the latest daily readings
+    into the statistics database. Useful for forcing an update outside the
+    normal hourly poll cycle.
