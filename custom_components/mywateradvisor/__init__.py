@@ -11,13 +11,9 @@ import voluptuous as vol
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.models import (
     StatisticData,
+    StatisticMeanType,
     StatisticMetaData,
 )
-try:
-    from homeassistant.components.recorder.models import StatisticMeanType
-    _MEAN_TYPE_NONE = StatisticMeanType.NONE
-except ImportError:
-    _MEAN_TYPE_NONE = None  # type: ignore[assignment]
 from homeassistant.components.recorder.statistics import (
     async_add_external_statistics,
     get_last_statistics,
@@ -29,6 +25,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 import homeassistant.helpers.config_validation as cv
+from homeassistant.util.unit_conversion import VolumeConverter
 
 from .api import (
     CannotConnectError,
@@ -49,6 +46,23 @@ PLATFORMS = [Platform.SENSOR]
 # Format: <domain>:<unique_id>
 STAT_ID_DAILY = f"{DOMAIN}:water_usage_daily"
 STAT_NAME_DAILY = "Water Usage Daily"
+
+
+def _daily_statistic_metadata() -> StatisticMetaData:
+    """Metadata for the external daily water usage statistic.
+
+    Home Assistant requires both mean_type and unit_class here; has_mean
+    was removed in 2026.4.
+    """
+    return StatisticMetaData(
+        mean_type=StatisticMeanType.NONE,
+        has_sum=True,
+        name=STAT_NAME_DAILY,
+        source=DOMAIN,
+        statistic_id=STAT_ID_DAILY,
+        unit_class=VolumeConverter.UNIT_CLASS,
+        unit_of_measurement=UnitOfVolume.GALLONS,
+    )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -195,19 +209,9 @@ def _register_services(
                 )
             )
 
-        meta_kwargs = dict(
-            has_mean=False,
-            has_sum=True,
-            name=STAT_NAME_DAILY,
-            source=DOMAIN,
-            statistic_id=STAT_ID_DAILY,
-            unit_of_measurement=UnitOfVolume.GALLONS,
+        async_add_external_statistics(
+            hass, _daily_statistic_metadata(), statistics
         )
-        if _MEAN_TYPE_NONE is not None:
-            meta_kwargs["mean_type"] = _MEAN_TYPE_NONE
-        metadata = StatisticMetaData(**meta_kwargs)
-
-        async_add_external_statistics(hass, metadata, statistics)
         _LOGGER.info(
             "Imported %d days of water usage into statistics (%s to %s)",
             len(statistics),
@@ -350,17 +354,7 @@ class MyWaterAdvisorCoordinator(DataUpdateCoordinator):
         if not statistics:
             return
 
-        meta_kwargs = dict(
-            has_mean=False,
-            has_sum=True,
-            name=STAT_NAME_DAILY,
-            source=DOMAIN,
-            statistic_id=STAT_ID_DAILY,
-            unit_of_measurement=UnitOfVolume.GALLONS,
+        async_add_external_statistics(
+            self.hass, _daily_statistic_metadata(), statistics
         )
-        if _MEAN_TYPE_NONE is not None:
-            meta_kwargs["mean_type"] = _MEAN_TYPE_NONE
-        metadata = StatisticMetaData(**meta_kwargs)
-
-        async_add_external_statistics(self.hass, metadata, statistics)
         _LOGGER.debug("Pushed %d new daily statistics entries", len(statistics))

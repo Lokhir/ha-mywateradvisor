@@ -1,0 +1,12 @@
+{
+  "domain": "mywateradvisor",
+  "name": "My Water Advisor (Harmony Encore MDM)",
+  "codeowners": ["@Lokhir"],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/Lokhir/ha-mywateradvisor",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/Lokhir/ha-mywateradvisor/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}

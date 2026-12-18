@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "My Water Advisor",
+        "description": "Enter your My Water Advisor (mywateradvisor2.com) credentials.\n\nThe API URL is pre-filled with the default Harmony Encore MDM endpoint — only change it if your utility uses a custom domain.",
+        "data": {
+          "email": "Email address",
+          "password": "Password",
+          "base_url": "API base URL"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email address or password.",
+      "cannot_connect": "Unable to reach the My Water Advisor API. Check your internet connection or the API URL.",
+      "unknown": "An unexpected error occurred. Check the Home Assistant logs for details."
+    },
+    "abort": {
+      "already_configured": "This water meter is already configured."
+    }
+  }
+}

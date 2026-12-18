@@ -27,7 +27,7 @@ A custom HACS integration that pulls water consumption data from the **My Water 
 ### Option 1 — HACS (recommended)
 
 1. Open **HACS → Integrations → ⋮ → Custom repositories**
-2. Add `https://github.com/lokhir/ha-mywateradvisor` as an **Integration**
+2. Add `https://github.com/Lokhir/ha-mywateradvisor` as an **Integration**
 3. Find **My Water Advisor** in HACS and click **Download**
 4. Restart Home Assistant
 
