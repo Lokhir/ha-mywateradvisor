@@ -273,9 +273,14 @@ class MyWaterAdvisorCoordinator(DataUpdateCoordinator):
                 end_date=self.client._local_today(),
             )
 
+            hour_gallons, hour_start = self.client.latest_hour_usage(
+                hourly["readings"]
+            )
+
             data = {
                 **daily,
-                "current_hour_gallons": hourly["today_gallons"],
+                "current_hour_gallons": hour_gallons,
+                "current_hour_start": hour_start,
                 "hourly_readings": hourly["readings"],
                 "meter_info": self.meter_info,
             }

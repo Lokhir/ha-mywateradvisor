@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import aiohttp
@@ -73,17 +73,19 @@ class MyWaterAdvisorApiClient:
 
     # ── Auth ──────────────────────────────────────────────────────────────────
 
-    def _local_today(self) -> date:
-        """Return today's date in the HA local timezone (not UTC)."""
+    def _local_now(self) -> datetime:
+        """Return the current time in the HA local timezone (not UTC)."""
         if self._timezone is not None:
-            from datetime import datetime
             import zoneinfo
             try:
-                tz = zoneinfo.ZoneInfo(str(self._timezone))
-                return datetime.now(tz).date()
+                return datetime.now(zoneinfo.ZoneInfo(str(self._timezone)))
             except Exception:
                 pass
-        return date.today()
+        return datetime.now()
+
+    def _local_today(self) -> date:
+        """Return today's date in the HA local timezone (not UTC)."""
+        return self._local_now().date()
 
     async def authenticate(self) -> None:
         """Log in and cache the bearer token."""
@@ -265,6 +267,9 @@ class MyWaterAdvisorApiClient:
             if not isinstance(r, dict):
                 continue
             dt = r.get("consDate") or r.get("dateTime") or r.get("date") or r.get("timestamp") or ""
+            if interval == "hourly":
+                # Hourly rows need the time of day, which dateTime carries
+                dt = r.get("dateTime") or dt
             # cons is the confirmed field name; round to 2dp to remove float noise
             val = round(float(r.get("cons") or r.get("value") or r.get("usage") or 0), 2)
             readings.append({"date": str(dt), "value": val})
@@ -314,6 +319,37 @@ class MyWaterAdvisorApiClient:
             "interval": interval,
             "readings": readings,
         }
+
+    def latest_hour_usage(
+        self, readings: list[dict[str, Any]], now: datetime | None = None
+    ) -> tuple[float | None, str | None]:
+        """
+        Return (gallons, hour start) for the newest hour reported so far today.
+
+        The portal publishes hourly readings late, so the hour in progress is
+        often missing; the hour start says which hour the value belongs to.
+        Timestamps are naive local time. Hours that have not started yet are
+        ignored in case the portal pads the day with zeros. Returns
+        (None, None) when nothing has been reported today.
+        """
+        local_now = (now or self._local_now()).replace(tzinfo=None)
+        hours: dict[datetime, float] = {}
+        for r in readings:
+            if len(r["date"]) <= 10:  # date only, hour unknown
+                continue
+            try:
+                ts = datetime.fromisoformat(r["date"]).replace(tzinfo=None)
+            except ValueError:
+                continue
+            if ts > local_now or ts.date() != local_now.date():
+                continue
+            hour = ts.replace(minute=0, second=0, microsecond=0)
+            hours[hour] = hours.get(hour, 0.0) + r["value"]
+
+        if not hours:
+            return None, None
+        latest = max(hours)
+        return round(hours[latest], 2), latest.isoformat()
 
     # ── HTTP helper ───────────────────────────────────────────────────────────
 

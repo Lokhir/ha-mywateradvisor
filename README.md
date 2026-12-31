@@ -51,7 +51,7 @@ A custom HACS integration that pulls water consumption data from the **My Water 
 
 | Entity | Description | Notes |
 |---|---|---|
-| `sensor.water_usage_current_hour` | Gallons used in the current hour | Updates hourly; includes `hourly_readings_today` attribute |
+| `sensor.water_usage_current_hour` | Gallons used in the most recent hour the portal has reported today | `hour_start` attribute shows which hour; `unknown` until the first reading of the day arrives. Also includes `hourly_readings_today` |
 | `sensor.water_usage_today` | Gallons used today (complete days) | Derived from daily API data |
 | `sensor.water_usage_yesterday` | Gallons used yesterday | |
 | `sensor.water_usage_this_week` | Rolling 7-day total (complete days) | |

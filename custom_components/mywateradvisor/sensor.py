@@ -21,6 +21,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import MyWaterAdvisorCoordinator
 from .const import (
     DATA_CURRENT_HOUR,
+    DATA_CURRENT_HOUR_START,
     DATA_MONTH,
     DATA_TODAY,
     DATA_WEEK,
@@ -146,6 +147,7 @@ class MyWaterAdvisorSensor(CoordinatorEntity[MyWaterAdvisorCoordinator], SensorE
             attrs["recent_daily_readings"] = readings[-7:] if readings else []
 
         if self.entity_description.key == "water_current_hour":
+            attrs["hour_start"] = self.coordinator.data.get(DATA_CURRENT_HOUR_START)
             attrs["hourly_readings_today"] = self.coordinator.data.get(
                 "hourly_readings", []
             )
