@@ -282,7 +282,7 @@ class MyWaterAdvisorApiClient:
             }
 
         today_str = (local_today or self._local_today()).isoformat()
-        yesterday_str = (local_today or self._local_today() - timedelta(days=1)).isoformat()
+        yesterday_str = ((local_today or self._local_today()) - timedelta(days=1)).isoformat()
 
         if interval == "hourly":
             # Hourly: sum all readings whose dateTime starts with today's date
